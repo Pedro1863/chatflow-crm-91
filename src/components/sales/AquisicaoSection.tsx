@@ -24,6 +24,7 @@ import SectionHeader from "./SectionHeader";
 import TrendIndicator, { getVariation } from "./TrendIndicator";
 import DateFilter, { type DateRange } from "./DateFilter";
 import { mesesDesdeMarco2026 } from "@/lib/dashboard-utils";
+import { computeAquisicaoMetrics } from "@/lib/aquisicao-metrics";
 import { startOfMonth, endOfMonth } from "date-fns";
 
 const aquisicaoConfig: ChartConfig = {
@@ -51,20 +52,21 @@ const AquisicaoSection = () => {
     return d >= dateRange.from && d <= dateRange.to;
   });
 
-  // Customers who had orders in the selected period
-  const ordersNoPeriodo = orders.filter((o) => {
-    const d = new Date(o.data_pedido);
-    return d >= dateRange.from && d <= dateRange.to;
+  // Leads únicos, vendas e tentativas usam exatamente o mesmo período escolhido
+  const {
+    leadsUnicos,
+    totalCustomers,
+    taxaConversao,
+    totalVendas,
+    totalTentativas,
+    taxaTentativas,
+  } = computeAquisicaoMetrics({
+    leads,
+    orders,
+    customers,
+    from: dateRange.from,
+    to: dateRange.to,
   });
-  const clientesComPedidoNoPeriodo = new Set(ordersNoPeriodo.map((o) => o.customer_id)).size;
-  const leadsUnicos = new Set(leads.map((l) => l.telefone)).size;
-  const totalLeads = leadsUnicos + clientesComPedidoNoPeriodo;
-  const totalCustomers = clientesComPedidoNoPeriodo;
-  const taxaConversao = totalLeads > 0 ? (totalCustomers / totalLeads) * 100 : 0;
-
-  const totalVendas = ordersNoPeriodo.length;
-  const totalTentativas = leads.length + totalVendas;
-  const taxaTentativas = totalTentativas > 0 ? (totalVendas / totalTentativas) * 100 : 0;
 
   const novosClientes = filteredCustomers.length;
 
@@ -110,7 +112,7 @@ const AquisicaoSection = () => {
           icon={TrendingUp}
           label="Taxa de Conversão"
           value={`${taxaConversao.toFixed(1)}%`}
-          sub={`${totalCustomers} de ${totalLeads} leads únicos`}
+          sub={`${totalCustomers} de ${leadsUnicos} leads únicos`}
         />
         <MetricCard
           icon={Target}
