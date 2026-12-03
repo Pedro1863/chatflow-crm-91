@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           zone: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: string
@@ -55,6 +56,7 @@ export type Database = {
           sale_stage: Database["public"]["Enums"]["sale_stage"] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conversion_probability?:
             | Database["public"]["Enums"]["conversion_probability"]
@@ -109,6 +111,7 @@ export type Database = {
           ultima_interacao: string | null
           whatsapp_account_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           data_criacao?: string
@@ -148,6 +151,7 @@ export type Database = {
           updated_at: string
           whatsapp_chat_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           created_at?: string
@@ -189,6 +193,7 @@ export type Database = {
           updated_at: string
           zone_entered_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_zone?: string
@@ -233,6 +238,7 @@ export type Database = {
           total_pedidos: number | null
           valor_total_comprado: number | null
         }
+        ComputedFields: never
         Insert: {
           bling_id?: string | null
           data_conversao?: string | null
@@ -278,6 +284,7 @@ export type Database = {
           status: string | null
           telefone: string
         }
+        ComputedFields: never
         Insert: {
           convertido?: boolean
           data_entrada?: string | null
@@ -324,6 +331,7 @@ export type Database = {
           whatsapp_account_id: string | null
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id?: string | null
@@ -376,6 +384,7 @@ export type Database = {
           whatsapp_account_id: string | null
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contato_id: string
           direcao?: string
@@ -436,6 +445,7 @@ export type Database = {
           status: string | null
           whatsapp_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           content: string
@@ -482,6 +492,7 @@ export type Database = {
           telefone: string | null
           template_name: string | null
         }
+        ComputedFields: never
         Insert: {
           mensagem_id: string
           processed_at?: string
@@ -506,6 +517,7 @@ export type Database = {
           id_pedido: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           bling_id_pedido?: string | null
           created_at?: string
@@ -542,6 +554,7 @@ export type Database = {
           id: string
           to_stage: Database["public"]["Enums"]["sale_stage"]
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           contact_id: string
@@ -573,6 +586,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -597,6 +611,7 @@ export type Database = {
           template_name: string
           whatsapp_account_id: string | null
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           id?: string
@@ -632,6 +647,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -662,6 +678,7 @@ export type Database = {
           updated_at: string
           waba_id: string | null
         }
+        ComputedFields: never
         Insert: {
           business_id?: string | null
           created_at?: string
