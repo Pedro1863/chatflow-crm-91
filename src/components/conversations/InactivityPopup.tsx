@@ -75,34 +75,13 @@ function useLeadsPipeline() {
 }
 
 
-/** Fetch customers last order date keyed by phone */
-function useCustomersLastOrder() {
-  return useQuery({
-    queryKey: ["customers_last_order_all"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("customers")
-        .select("telefone, data_ultimo_pedido");
-      if (error) throw error;
-      const map = new Map<string, string>();
-      for (const row of data ?? []) {
-        if (row.telefone && row.data_ultimo_pedido) {
-          map.set(row.telefone, row.data_ultimo_pedido);
-        }
-      }
-      return map;
-    },
-    staleTime: 30_000,
-  });
-}
 
 
 export function InactivityPopup() {
   const { data: contatos = [] } = useContatos();
   const { data: lastMessages } = useLastIncomingMessages();
   const { data: pipelineEntries } = useLeadsPipeline();
-  const { data: customersLastOrder } = useCustomersLastOrder();
-
+  
   const registerAttempt = useRegisterLeadAttempt();
   const markPopupShown = useMarkPopupShown();
   const qc = useQueryClient();
@@ -160,12 +139,12 @@ export function InactivityPopup() {
       // Usa popup_ciclo_data do leads_pipeline (atualizado pelo RPC ao virar cliente).
       let clienteReengajou = false;
       if (contato.status_funil === "cliente") {
-        const lastOrderTs = customersLastOrder?.get(contato.telefone) ?? null;
-        if (!lastOrderTs) continue; // sem venda registrada → bloqueia por segurança
+        const cicloData = phoneState.get(contato.telefone)?.popupCicloData ?? null;
+        if (!cicloData) continue; // sem ciclo registrado → bloqueia por segurança
         const lastMsgMs = new Date(lastMsgTime).getTime();
-        const lastOrderMs = new Date(lastOrderTs).getTime();
-        if (lastMsgMs <= lastOrderMs) continue; // mensagem é anterior à última venda → bloqueado
-        clienteReengajou = true; // mandou msg após a última venda → reengajou
+        const cicloMs = new Date(cicloData + "T23:59:59").getTime();
+        if (lastMsgMs <= cicloMs) continue; // não mandou nada novo desde o ciclo → bloqueado
+        clienteReengajou = true; // mandou msg após o ciclo → pula bloqueios do fluxo normal
       }
 
       const elapsed = now - new Date(lastMsgTime).getTime();
@@ -183,9 +162,7 @@ export function InactivityPopup() {
 
           // If popup already shown for this cycle AND no new client message since → skip
           if (state.popupExibido && state.popupCicloData) {
-            // popup_ciclo_data é gravado em UTC (CURRENT_DATE / toISOString), então
-            // comparamos o fim do dia em UTC — usar hora local causava um desvio de 3h.
-            const cicloDate = new Date(state.popupCicloData + "T23:59:59Z").getTime();
+            const cicloDate = new Date(state.popupCicloData + "T23:59:59").getTime();
             const lastMsgDate = new Date(lastMsgTime).getTime();
             // Only re-show if client sent a NEW message AFTER the last popup cycle
             if (lastMsgDate <= cicloDate) continue;
@@ -203,7 +180,7 @@ export function InactivityPopup() {
     }
 
     return eligible;
-  }, [contatos, lastMessages, pipelineEntries, customersLastOrder, processedPhones]);
+  }, [contatos, lastMessages, pipelineEntries, processedPhones]);
 
   useEffect(() => {
     setCurrentIndex(0);
