@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Send, MessageSquare, MoreVertical, Check, CheckCheck, Smile, ChevronUp, Loader2, Phone, Reply, X, CornerUpLeft, Paperclip, Image as ImageIcon, Video, Music, FileText, Sticker } from "lucide-react";
+import { Send, MessageSquare, MoreVertical, Check, CheckCheck, Smile, ChevronUp, Loader2, Phone, Reply, X, CornerUpLeft, ArrowLeft, Paperclip, Image as ImageIcon, Video, Music, FileText, Sticker } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { MediaMessage } from "./MediaMessage";
 
@@ -20,9 +20,10 @@ import Picker from "@emoji-mart/react";
 interface Props {
   contatoId: string | null;
   onToggleDetails?: () => void;
+  onBack?: () => void;
 }
 
-export function ChatPanel({ contatoId, onToggleDetails }: Props) {
+export function ChatPanel({ contatoId, onToggleDetails, onBack }: Props) {
   const { data: msgData } = useMensagens(contatoId);
   const mensagens = msgData?.messages ?? [];
   const hasMore = msgData?.hasMore ?? false;
@@ -272,6 +273,17 @@ export function ChatPanel({ contatoId, onToggleDetails }: Props) {
       {/* Header */}
       <div className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/50 backdrop-blur-sm">
         <div className="flex items-center min-w-0">
+          {onBack && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onBack}
+              className="shrink-0 h-8 w-8 rounded-lg mr-1 -ml-2"
+              aria-label="Voltar para a lista"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          )}
           <div className="h-9 w-9 rounded-xl bg-primary/15 flex items-center justify-center mr-3 shrink-0">
             <span className="text-sm font-bold text-primary">
               {(contato?.nome || contato?.telefone || "?")[0].toUpperCase()}

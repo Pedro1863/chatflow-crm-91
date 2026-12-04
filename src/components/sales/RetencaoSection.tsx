@@ -147,7 +147,7 @@ const RetencaoSection = () => {
   return (
     <div className="space-y-4">
       <SectionHeader icon={ShieldCheck} title="Retenção">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {churnIncreasing && <AlertBadge level="danger" message="Churn em alta" />}
           {riscoAlto && <AlertBadge level="warning" message="Muitos clientes em risco" />}
           <Button size="sm" variant="outline" onClick={() => setShowAudience(true)}>

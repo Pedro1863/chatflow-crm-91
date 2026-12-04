@@ -90,7 +90,7 @@ const AquisicaoSection = () => {
   return (
     <div className="space-y-4">
       <SectionHeader icon={UserPlus} title="Aquisição">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:justify-end">
           <Button size="sm" variant="outline" onClick={() => setShowTemplate(true)}>
             <Send className="h-3.5 w-3.5 mr-1.5" />
             Enviar Template

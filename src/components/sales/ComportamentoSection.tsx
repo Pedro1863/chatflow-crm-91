@@ -100,7 +100,7 @@ const ComportamentoSection = () => {
   return (
     <div className="space-y-4">
       <SectionHeader icon={Activity} title="Comportamento">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {clientesEntrandoEmRisco.length > 3 && (
             <AlertBadge level="warning" message={`${clientesEntrandoEmRisco.length} entrando em risco`} />
           )}

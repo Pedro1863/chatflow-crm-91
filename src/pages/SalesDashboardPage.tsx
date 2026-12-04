@@ -21,7 +21,7 @@ const SalesDashboardPage = () => {
   }
 
   return (
-    <div className="h-full p-6 overflow-y-auto scrollbar-thin space-y-8">
+    <div className="h-full p-4 md:p-6 overflow-y-auto scrollbar-thin space-y-8">
       <h1 className="text-xl font-bold text-foreground">Métricas de Vendas</h1>
 
       {/* Bloco 1: Aquisição */}

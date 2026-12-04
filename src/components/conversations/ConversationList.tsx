@@ -35,7 +35,7 @@ export function ConversationList({ selectedId, onSelect }: Props) {
   });
 
   return (
-    <div className="w-80 border-r border-border flex flex-col bg-card/50 backdrop-blur-sm shrink-0">
+    <div className="w-full md:w-80 border-r border-border flex flex-col bg-card/50 backdrop-blur-sm shrink-0">
       <div className="p-3 border-b border-border space-y-2">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

@@ -7,13 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save, User, Sticker as StickerIcon, Loader2 } from "lucide-react";
+import { Save, User, Sticker as StickerIcon, Loader2, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
 interface Props {
   contatoId: string;
+  onClose?: () => void;
 }
 
 const statusLabels: Record<string, string> = {
@@ -95,7 +96,7 @@ function StickersGallery({ contatoId }: { contatoId: string }) {
   );
 }
 
-export function ClientDetailPanel({ contatoId }: Props) {
+export function ClientDetailPanel({ contatoId, onClose }: Props) {
   const { data: contato, isLoading } = useContato(contatoId);
   const updateContato = useUpdateContato();
   const registerAttempt = useRegisterLeadAttempt();
@@ -151,16 +152,29 @@ export function ClientDetailPanel({ contatoId }: Props) {
     );
   };
 
-  if (isLoading) return <div className="w-80 border-l border-border p-4 text-muted-foreground text-sm">Carregando...</div>;
+  if (isLoading) return <div className="w-full md:w-80 border-l border-border p-4 text-muted-foreground text-sm">Carregando...</div>;
 
   return (
-    <div className="w-80 border-l border-border bg-card/50 backdrop-blur-sm overflow-y-auto scrollbar-thin animate-slide-in shrink-0">
+    <div className="w-full md:w-80 border-l border-border bg-card/50 backdrop-blur-sm overflow-y-auto scrollbar-thin animate-slide-in shrink-0">
       <div className="p-4 border-b border-border">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center">
-            <User className="h-3.5 w-3.5 text-primary" />
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="flex items-center gap-2">
+            <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center">
+              <User className="h-3.5 w-3.5 text-primary" />
+            </div>
+            <h3 className="font-semibold text-foreground text-sm">Detalhes do Contato</h3>
           </div>
-          <h3 className="font-semibold text-foreground text-sm">Detalhes do Contato</h3>
+          {onClose && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="h-8 w-8 rounded-lg shrink-0"
+              aria-label="Fechar detalhes"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
         <p className="text-xs text-muted-foreground mt-1">{contato?.telefone}</p>
         {contato?.origem && (

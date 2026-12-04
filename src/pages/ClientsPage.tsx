@@ -27,10 +27,10 @@ const ClientsPage = () => {
   });
 
   return (
-    <div className="h-full p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="h-full p-4 md:p-6 overflow-y-auto scrollbar-thin">
+      <div className="flex flex-col gap-3 items-start md:flex-row md:items-center md:justify-between mb-4 md:mb-6">
         <h1 className="text-xl font-bold text-foreground">Contatos</h1>
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-3 w-full md:flex-row md:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -41,7 +41,7 @@ const ClientsPage = () => {
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
-          <div className="relative w-64">
+          <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar contato..."
@@ -60,9 +60,9 @@ const ClientsPage = () => {
               <tr className="border-b border-border bg-muted/50">
                 <th className="text-left p-3 font-medium text-muted-foreground">Nome</th>
                 <th className="text-left p-3 font-medium text-muted-foreground">Telefone</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Empresa</th>
+                <th className="text-left p-3 font-medium text-muted-foreground hidden md:table-cell">Empresa</th>
                 <th className="text-left p-3 font-medium text-muted-foreground">Status</th>
-                <th className="text-left p-3 font-medium text-muted-foreground">Última Interação</th>
+                <th className="text-left p-3 font-medium text-muted-foreground hidden md:table-cell">Última Interação</th>
               </tr>
             </thead>
             <tbody>
@@ -83,13 +83,13 @@ const ClientsPage = () => {
                   <tr key={c.id} className="border-b border-border hover:bg-muted/30 transition-colors">
                     <td className="p-3 font-medium text-foreground">{c.nome || "—"}</td>
                     <td className="p-3 text-muted-foreground">{c.telefone}</td>
-                    <td className="p-3 text-muted-foreground">{c.empresa || "—"}</td>
+                    <td className="p-3 text-muted-foreground hidden md:table-cell">{c.empresa || "—"}</td>
                     <td className="p-3">
                       <Badge variant="secondary" className="text-xs">
                         {statusLabels[c.status_funil] || c.status_funil}
                       </Badge>
                     </td>
-                    <td className="p-3 text-muted-foreground text-xs">
+                    <td className="p-3 text-muted-foreground text-xs hidden md:table-cell">
                       {c.ultima_interacao
                         ? format(new Date(c.ultima_interacao), "dd/MM/yyyy HH:mm")
                         : "—"}

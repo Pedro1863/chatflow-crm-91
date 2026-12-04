@@ -71,11 +71,11 @@ const PipelinePage = () => {
   };
 
   return (
-    <div className="h-full p-6 overflow-x-auto">
-      <h1 className="text-xl font-bold text-foreground mb-6">Pipeline de Vendas</h1>
-      <div className="flex gap-4 min-w-max pb-4">
+    <div className="h-full p-4 md:p-6 overflow-x-auto overflow-y-hidden">
+      <h1 className="text-xl font-bold text-foreground mb-4 md:mb-6">Pipeline de Vendas</h1>
+      <div className="flex gap-3 md:gap-4 min-w-max pb-4 snap-x snap-mandatory">
         {stages.map((stage) => (
-          <div key={stage} className="w-64 shrink-0">
+          <div key={stage} className="w-[85vw] max-w-xs md:w-64 shrink-0 snap-center">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-sm text-foreground">{statusLabels[stage]}</h3>
               <Badge variant="secondary" className="text-xs">
