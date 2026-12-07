@@ -11,11 +11,13 @@ import SettingsPage from "./pages/SettingsPage";
 import SalesDashboardPage from "./pages/SalesDashboardPage";
 import NotFound from "./pages/NotFound";
 import { useMessageNotifications } from "@/hooks/use-message-notifications";
+import { usePushBootstrap } from "@/hooks/use-push-bootstrap";
 
 const queryClient = new QueryClient();
 
 const NotificationsBootstrap = () => {
   useMessageNotifications();
+  usePushBootstrap();
   return null;
 };
 

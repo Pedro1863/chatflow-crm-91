@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { pushEnabledUser, pushPreviewEnabled, syncPushRead } from "@/lib/web-push";
+import { notificationPreview, conversationPath } from "@/lib/push-rules";
 
 const SEEN_KEY = "flowcrm:notified_msg_ids";
 const MAX_SEEN = 200;
@@ -57,18 +59,6 @@ function playNotificationSound() {
   }
 }
 
-async function ensureNotificationPermission() {
-  if (!("Notification" in window)) return false;
-  if (Notification.permission === "granted") return true;
-  if (Notification.permission === "denied") return false;
-  try {
-    const result = await Notification.requestPermission();
-    return result === "granted";
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Subscribes to incoming WhatsApp messages and shows:
  * - sonner toast (always)
@@ -81,8 +71,6 @@ export function useMessageNotifications() {
   const mountedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
-    ensureNotificationPermission();
-
     const channel = supabase
       .channel(`rt-notify-${crypto.randomUUID()}`)
       .on(
@@ -126,27 +114,33 @@ export function useMessageNotifications() {
               ? msg.mensagem
               : `[${msg.type}] ${msg.mensagem || ""}`.trim();
 
-          // Notification sound
-          playNotificationSound();
-
-          // In-app toast
-          toast(title, { description: body });
+          const visible = document.visibilityState === "visible" && document.hasFocus();
+          const preview = notificationPreview(title, body, !pushPreviewEnabled());
+          if (visible) {
+            playNotificationSound();
+            toast(preview.title, { description: preview.body });
+            if (document.querySelector(`[data-active-conversation="${msg.contato_id}"]`)) {
+              void syncPushRead(msg.contato_id).catch(() => {});
+            }
+          }
 
           // Native notification when tab hidden / unfocused
           if (
             typeof document !== "undefined" &&
             document.visibilityState !== "visible" &&
+            !pushEnabledUser() &&
             "Notification" in window &&
             Notification.permission === "granted"
           ) {
             try {
-              const n = new Notification(title, {
-                body,
+              const n = new Notification(preview.title, {
+                body: preview.body,
                 tag: `msg-${msg.contato_id}`,
-                icon: "/public/favicon.svg",
+                icon: "/icon-192.png",
               });
               n.onclick = () => {
                 window.focus();
+                window.location.assign(conversationPath(msg.contato_id));
                 n.close();
               };
             } catch {
