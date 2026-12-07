@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { isSafePushEndpoint, pushPayload } from '../../supabase/functions/web-push/rules';
+import { isSafePushEndpoint, pushPayload, classifyPushFailure } from '../../supabase/functions/web-push/rules';
 
 describe('server push rules', () => {
+ it('expires only subscriptions rejected with 404 or 410', () => {
+  expect(classifyPushFailure(404)).toBe('expired');
+  expect(classifyPushFailure(410)).toBe('expired');
+  expect(classifyPushFailure(429)).toBe('failed');
+  expect(classifyPushFailure(500)).toBe('failed');
+  expect(classifyPushFailure(0)).toBe('failed');
+ });
  it('accepts the iOS, Android and Firefox push services', () => {
   expect(isSafePushEndpoint('https://web.push.apple.com/a')).toBe(true);
   expect(isSafePushEndpoint('https://fcm.googleapis.com/fcm/send/a')).toBe(true);

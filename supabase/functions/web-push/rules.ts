@@ -6,6 +6,9 @@ export function isSafePushEndpoint(endpoint: string): boolean {
       hosts.some(host => url.hostname === host || url.hostname.endsWith(`.${host}`));
   } catch { return false; }
 }
+export function classifyPushFailure(status: number): 'expired' | 'failed' {
+  return status === 404 || status === 410 ? 'expired' : 'failed';
+}
 export function pushPayload(name: string | null, message: string, preview: boolean, contactId: string, userId: string, messageId: string, badge: number) {
   return {
     title: preview ? `Safira CRM · ${name || 'Nova mensagem'}` : 'Safira CRM',

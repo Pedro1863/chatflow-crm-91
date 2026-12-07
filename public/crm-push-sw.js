@@ -28,7 +28,7 @@ async function visibleForUser(client, userId) {
  if (client.visibilityState !== 'visible' || !client.focused) return false;
  return new Promise(resolve => {
   const channel = new MessageChannel();
-  const timer = setTimeout(() => resolve(false), 700);
+  const timer = setTimeout(() => { channel.port1.close(); resolve(false); }, 700);
   channel.port1.onmessage = e => { clearTimeout(timer); resolve(e.data?.userId === userId && e.data?.visible === true); channel.port1.close(); };
   client.postMessage({ type: 'PUSH_VISIBILITY' }, [channel.port2]);
  });
@@ -46,16 +46,15 @@ self.addEventListener('push', event => event.waitUntil((async () => {
  if (self.navigator.setAppBadge && !payload.test) await self.navigator.setAppBadge(payload.badge || 0).catch(() => {});
  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
  const visible = await Promise.all(windows.map(client => visibleForUser(client, payload.userId)));
- if (!payload.test && visible.some(Boolean)) {
-  // Existing Realtime toast and sound are the only foreground notification.
-  return;
- }
+ // Every accepted push produces a visible notification, including on iOS.
+ // Silent pushes can revoke Safari subscriptions. The page suppresses its duplicate toast.
  const target = new URL(payload.url || '/', self.location.origin);
  if (target.origin !== self.location.origin) return;
  await self.registration.showNotification(payload.title || 'Safira CRM', {
   body: payload.body || 'Você recebeu uma nova mensagem.',
   icon: '/icon-192.png', badge: '/favicon.png',
   tag: `crm-${payload.contactId || payload.messageId}`,
+  silent: !payload.test && visible.some(Boolean),
   data: { url: target.pathname + target.search, contactId: payload.contactId, userId: payload.userId },
  });
 })()));

@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { usePushSession } from '@/hooks/use-push-session';
 import { supabase } from '@/integrations/supabase/client';
-import { deviceId, disableDevicePush, enableDevicePush, pushRequest, pushSupportMessage, setPushPreview, type PushStatus } from '@/lib/web-push';
+import { deviceId, disableDevicePush, enableDevicePush, pushRegistration, pushRequest, pushSupportMessage, setPushPreview, type PushStatus } from '@/lib/web-push';
 import { toast } from 'sonner';
 import { conversationPath } from '@/lib/push-rules';
 
@@ -23,8 +23,12 @@ export default function PushNotificationSettings() {
  const [password, setPassword] = useState('');
  const support = pushSupportMessage();
  const refresh = async () => {
-  if (!user) { setStatus(null); return; }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { setStatus(null); return; }
   const next = await pushRequest<PushStatus>({ action: 'status', device_id: deviceId() });
+  const registration = await pushRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  next.enabled = next.enabled && !!subscription;
   setStatus(next); setPreview(next.show_preview); setPushPreview(next.show_preview);
  };
  useEffect(() => { setError(''); void refresh().catch(e => setError(e.message)); }, [user?.id]);

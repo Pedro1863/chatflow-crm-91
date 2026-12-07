@@ -117,8 +117,10 @@ export function useMessageNotifications() {
           const visible = document.visibilityState === "visible" && document.hasFocus();
           const preview = notificationPreview(title, body, !pushPreviewEnabled());
           if (visible) {
-            playNotificationSound();
-            toast(preview.title, { description: preview.body });
+            if (!pushEnabledUser()) {
+              playNotificationSound();
+              toast(preview.title, { description: preview.body });
+            }
             if (document.querySelector(`[data-active-conversation="${msg.contato_id}"]`)) {
               void syncPushRead(msg.contato_id).catch(() => {});
             }

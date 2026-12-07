@@ -546,6 +546,144 @@ export type Database = {
           },
         ]
       }
+      push_deliveries: {
+        Row: {
+          created_at: string
+          event_key: string
+          finished_at: string | null
+          http_status: number | null
+          id: string
+          message_id: string
+          state: string
+          subscription_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_key: string
+          finished_at?: string | null
+          http_status?: number | null
+          id?: string
+          message_id: string
+          state?: string
+          subscription_id: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          finished_at?: string | null
+          http_status?: number | null
+          id?: string
+          message_id?: string
+          state?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_deliveries_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "mensagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_deliveries_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "push_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_dispatch_config: {
+        Row: {
+          dispatch_secret: string
+          enabled: boolean
+          endpoint: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          dispatch_secret: string
+          enabled?: boolean
+          endpoint: string
+          singleton?: boolean
+        }
+        Update: {
+          dispatch_secret?: string
+          enabled?: boolean
+          endpoint?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      push_reads: {
+        Row: {
+          contato_id: string
+          read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contato_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          contato_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_reads_contato_id_fkey"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "contatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          device_id: string
+          enabled: boolean
+          endpoint: string
+          id: string
+          p256dh: string
+          show_preview: boolean
+          user_id: string
+          workspace_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          device_id: string
+          enabled?: boolean
+          endpoint: string
+          id?: string
+          p256dh: string
+          show_preview?: boolean
+          user_id: string
+          workspace_key?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          device_id?: string
+          enabled?: boolean
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          show_preview?: boolean
+          user_id?: string
+          workspace_key?: string
+        }
+        Relationships: []
+      }
       sales_events: {
         Row: {
           changed_at: string
@@ -725,6 +863,7 @@ export type Database = {
           total_clientes_churnados_no_mes: number
         }[]
       }
+      claim_push_delivery: { Args: { _id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -745,6 +884,10 @@ export type Database = {
       normalize_brazil_phone_e164: {
         Args: { raw_phone: string }
         Returns: string
+      }
+      push_unread_count: {
+        Args: { _since: string; _user_id: string }
+        Returns: number
       }
       registrar_pedido: {
         Args: {

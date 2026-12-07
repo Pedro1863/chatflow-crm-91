@@ -3,7 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import webpush from 'npm:web-push@3.6.7';
 import { p256 } from 'npm:@noble/curves@2.4.0/nist.js';
 import { z } from 'npm:zod@3.25.76';
-import { isSafePushEndpoint, pushPayload } from './rules.ts';
+import { isSafePushEndpoint, pushPayload, classifyPushFailure } from './rules.ts';
 
 const headers = { ...corsHeaders, 'Access-Control-Allow-Headers': `${corsHeaders['Access-Control-Allow-Headers']}, x-push-dispatch-secret`, 'Content-Type': 'application/json' };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers });
@@ -72,9 +72,12 @@ Deno.serve(async req => {
   }
   if (input.action === 'subscribe') {
     if (!isSafePushEndpoint(input.endpoint)) return json({ error: 'Serviço push deste navegador não suportado.' }, 400);
-    const { data: existing } = await admin.from('push_subscriptions').select('user_id').eq('endpoint', input.endpoint).maybeSingle();
+    const { data: existing } = await admin.from('push_subscriptions').select('id,user_id').eq('endpoint', input.endpoint).maybeSingle();
     if (existing && existing.user_id !== userId) return json({ error: 'Desative as notificações da outra conta neste dispositivo primeiro.' }, 409);
-    const { error } = await admin.from('push_subscriptions').upsert({ user_id: userId, device_id: input.device_id, endpoint: input.endpoint, p256dh: input.keys.p256dh, auth: input.keys.auth, show_preview: input.show_preview, enabled: true }, { onConflict: 'user_id,device_id' });
+    const device = { user_id: userId, device_id: input.device_id, endpoint: input.endpoint, p256dh: input.keys.p256dh, auth: input.keys.auth, show_preview: input.show_preview, enabled: true };
+    const { error } = existing
+      ? await admin.from('push_subscriptions').update(device).eq('id', existing.id).eq('user_id', userId)
+      : await admin.from('push_subscriptions').upsert(device, { onConflict: 'user_id,device_id' });
     check(error);
     return json({ subscribed: true });
   }
@@ -124,14 +127,15 @@ Deno.serve(async req => {
   check(deliveryError);
   let accepted = 0;
   let failed = 0;
-  for (const delivery of deliveries || []) {
+  for (let offset = 0; offset < (deliveries || []).length; offset += 10) {
+   await Promise.all((deliveries || []).slice(offset, offset + 10).map(async delivery => {
     const { data: claimed, error: claimError } = await admin.rpc('claim_push_delivery', { _id: delivery.id });
-    if (claimError || !claimed) continue;
+    if (claimError || !claimed) return;
     const { data: device } = await admin.from('push_subscriptions').select('*').eq('id', delivery.subscription_id).maybeSingle();
     const { data: allowed } = device ? await admin.rpc('is_crm_staff', { _user_id: device.user_id }) : { data: false };
     if (!device?.enabled || !allowed || !isSafePushEndpoint(device.endpoint)) {
       await admin.from('push_deliveries').update({ state: 'skipped', finished_at: new Date().toISOString() }).eq('id', delivery.id);
-      continue;
+      return;
     }
     const { data: unread } = await admin.rpc('push_unread_count', { _user_id: device.user_id, _since: device.created_at });
     const preview = message.type === 'text' ? message.mensagem : `[${message.type}] ${message.mensagem || ''}`;
@@ -142,12 +146,13 @@ Deno.serve(async req => {
       accepted++;
     } catch (error) {
       const status = Number((error as { statusCode?: number }).statusCode || 0);
-      await admin.from('push_deliveries').update({ state: status === 404 || status === 410 ? 'expired' : 'failed', http_status: status || null, finished_at: new Date().toISOString() }).eq('id', delivery.id);
+      await admin.from('push_deliveries').update({ state: classifyPushFailure(status), http_status: status || null, finished_at: new Date().toISOString() }).eq('id', delivery.id);
       if (status === 404 || status === 410) await admin.from('push_subscriptions').delete().eq('id', device.id);
       failed++;
       // Never log endpoints, credentials, message content, or retry ambiguous sends.
       console.warn('Push service failure', { status });
     }
+   }));
   }
   return json({ processed: deliveries?.length || 0, accepted, failed });
  } catch {

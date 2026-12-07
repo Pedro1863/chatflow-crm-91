@@ -8,6 +8,20 @@
       "when": 1795552867893,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796646492291,
+      "tag": "0001_crm_web_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796646570977,
+      "tag": "0002_harden_push_privileges",
+      "breakpoints": true
     }
   ]
 }

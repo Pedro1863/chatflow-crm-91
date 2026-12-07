@@ -5,3 +5,4 @@
 - Push devices and read marks belong to authenticated CRM staff; server-side role checks gate every push operation and notification deep link because the legacy browser password is not authorization.
 - Derive VAPID P-256 keys only on the server from a secret-store-generated seed; expose only the public application-server key and never rotate the seed without resubscribing devices.
 - Push delivery claims are atomic per device and WhatsApp message ID; never retry an ambiguous send automatically, because a second attempt can duplicate a phone notification.
+- Always show a user-visible notification for an active-account push, including in the foreground on iOS; suppress the legacy toast on push-enabled devices to avoid duplicate notifications and Safari silent-push revocations.
