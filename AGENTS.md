@@ -6,3 +6,4 @@
 - Derive VAPID P-256 keys only on the server from a secret-store-generated seed; expose only the public application-server key and never rotate the seed without resubscribing devices.
 - Push delivery claims are atomic per device and WhatsApp message ID; never retry an ambiguous send automatically, because a second attempt can duplicate a phone notification.
 - Always show a user-visible notification for an active-account push, including in the foreground on iOS; suppress the legacy toast on push-enabled devices to avoid duplicate notifications and Safari silent-push revocations.
+- The app is gated by Supabase Auth email/password (AuthGate in App.tsx) with a persisted, auto-refreshed session; the old index.html prompt password was removed because it was public in the page source.

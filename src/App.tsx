@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
+import { AuthGate } from "@/components/auth/AuthGate";
 import ConversationsPage from "./pages/ConversationsPage";
 import PipelinePage from "./pages/PipelinePage";
 import ClientsPage from "./pages/ClientsPage";
@@ -26,6 +27,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <AuthGate>
       <BrowserRouter>
         <NotificationsBootstrap />
         <AppLayout>
@@ -39,6 +41,7 @@ const App = () => (
           </Routes>
         </AppLayout>
       </BrowserRouter>
+      </AuthGate>
     </TooltipProvider>
   </QueryClientProvider>
 );
