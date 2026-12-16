@@ -9,6 +9,7 @@
 - [x] Verificar regras de privacidade, duplicação, expiração, contador e links; 21 testes aprovados
 - [x] Documentar configuração, SQLs e publicação na Hostinger, com roteiro de teste no iPhone
 - [x] Confirmar que as funcionárias compartilham as conversas da Safira
+- [x] Botão "Sair" visível no app (barra lateral no computador, topo no celular) — 3 testes aprovados
 
 ## Pendente
 - [ ] Aplicar os arquivos na Hostinger (docker compose up -d --build)
