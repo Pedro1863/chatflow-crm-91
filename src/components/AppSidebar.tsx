@@ -3,6 +3,7 @@ import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
@@ -10,6 +11,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 const items = [
   { title: "Conversas", url: "/", icon: MessageSquare },
@@ -59,6 +61,13 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="p-2">
+        <LogoutButton
+          withLabel={!collapsed}
+          className="w-full justify-start text-muted-foreground hover:text-primary"
+        />
+      </SidebarFooter>
     </Sidebar>
   );
 }

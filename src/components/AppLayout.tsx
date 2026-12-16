@@ -2,6 +2,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MobileNav } from "@/components/MobileNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -20,7 +21,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ) : (
               <SidebarTrigger />
             )}
-            <ThemeToggle />
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              {isMobile && <LogoutButton withLabel={false} className="h-8 w-8 rounded-lg" />}
+            </div>
           </header>
           <main className="flex-1 overflow-hidden">{children}</main>
           {isMobile && <MobileNav />}
