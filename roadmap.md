@@ -12,6 +12,8 @@
 - [x] Botão "Sair" visível no app (barra lateral no computador, topo no celular) — 3 testes aprovados
 
 ## Pendente
+- [x] Recuperar a ativação ao reabrir o CRM ou reconectar; testes de inscrição perdida, permissão e desativação manual aprovados.
+- [ ] Aplicar a recuperação na Hostinger e verificar que os aparelhos deixam de mostrar “Desativado” após algum tempo — depende da instalação e dos aparelhos.
 - [ ] Aplicar os arquivos na Hostinger (docker compose up -d --build)
 - [ ] Ativar recebimento com uma conta autorizada e conferir o fluxo autenticado completo — depende da conta da administradora; criação de conta de teste não autorizada
 - [ ] Se Hostinger usa outro backend, aplicar as migrações e configurar as credenciais nele — depende de acesso ao backend externo

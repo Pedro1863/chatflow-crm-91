@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { deviceId, pushEnabledUser, pushRegistration, pushRequest, setPushUser, syncPushRead, PUSH_CHANGED, type PushStatus } from '@/lib/web-push';
+import { pushEnabledUser, pushRegistration, reconcileDevicePush, syncPushRead, PUSH_CHANGED } from '@/lib/web-push';
 
 export function usePushBootstrap() {
  useEffect(() => {
@@ -10,31 +10,32 @@ export function usePushBootstrap() {
    const { data: { session } } = await supabase.auth.getSession();
    event.ports[0]?.postMessage({ userId: session?.user.id || null, visible: document.visibilityState === 'visible' && document.hasFocus() });
   };
+  let syncing = false;
   const sync = async () => {
+   if (syncing) return;
+   syncing = true;
    try {
     const registration = await pushRegistration();
-    if (!registration) return;
     const { data: { session } } = await supabase.auth.getSession();
     const localOwner = pushEnabledUser();
-    if (!session || localOwner !== session.user.id) {
-     registration.active?.postMessage({ type: 'PUSH_OWNER', userId: null });
+    if (!session || (localOwner && localOwner !== session.user.id)) {
+     registration?.active?.postMessage({ type: 'PUSH_OWNER', userId: null });
      return;
     }
-    const status = await pushRequest<PushStatus>({ action: 'status', device_id: deviceId() });
+    const status = await reconcileDevicePush(session.user.id);
     if (!status.enabled) {
-     registration.active?.postMessage({ type: 'PUSH_OWNER', userId: null });
-     setPushUser(null); return;
+     registration?.active?.postMessage({ type: 'PUSH_OWNER', userId: null });
+     return;
     }
-    const subscription = await registration.pushManager.getSubscription();
-    if (!subscription) { setPushUser(null); return; }
-    registration.active?.postMessage({ type: 'PUSH_OWNER', userId: session.user.id });
     const activeContact = document.querySelector('[data-active-conversation]')?.getAttribute('data-active-conversation');
     if (activeContact && document.visibilityState === 'visible') await syncPushRead(activeContact);
    } catch { /* Offline does not unsubscribe an existing valid device. */ }
+   finally { syncing = false; }
   };
   navigator.serviceWorker.addEventListener('message', onMessage);
   window.addEventListener(PUSH_CHANGED, sync);
   window.addEventListener('focus', sync);
+  window.addEventListener('online', sync);
   document.addEventListener('visibilitychange', sync);
   const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { setTimeout(sync, 0); });
   void sync();
@@ -42,6 +43,7 @@ export function usePushBootstrap() {
    navigator.serviceWorker.removeEventListener('message', onMessage);
    window.removeEventListener(PUSH_CHANGED, sync);
    window.removeEventListener('focus', sync);
+   window.removeEventListener('online', sync);
    document.removeEventListener('visibilitychange', sync);
    subscription.unsubscribe();
   };

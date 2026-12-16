@@ -65,7 +65,16 @@ export async function enableDevicePush(userId: string, showPreview: boolean, per
  setPushUser(userId);
  registration.active?.postMessage({ type: 'PUSH_OWNER', userId });
 }
-export async function disableDevicePush() {
+let deviceWork: Promise<unknown> = Promise.resolve();
+function deviceOperation<T>(operation: () => Promise<T>): Promise<T> {
+ const next = deviceWork.then(operation, operation);
+ deviceWork = next.catch(() => {});
+ return next;
+}
+export function disableDevicePush() {
+ return deviceOperation(disableCurrentDevicePush);
+}
+async function disableCurrentDevicePush() {
  await pushRequest({ action: 'unsubscribe', device_id: deviceId() });
  const registration = await pushRegistration();
  const subscription = await registration?.pushManager.getSubscription();
@@ -73,6 +82,30 @@ export async function disableDevicePush() {
  registration?.active?.postMessage({ type: 'PUSH_OWNER', userId: null });
  setPushUser(null);
  if ('clearAppBadge' in navigator) await (navigator as Navigator & { clearAppBadge: () => Promise<void> }).clearAppBadge().catch(() => {});
+}
+// Recover only a previously enabled device, never request permission outside a click.
+export function reconcileDevicePush(userId: string): Promise<PushStatus> {
+ return deviceOperation(() => reconcileCurrentDevicePush(userId));
+}
+async function reconcileCurrentDevicePush(userId: string): Promise<PushStatus> {
+ const status = await pushRequest<PushStatus>({ action: 'status', device_id: deviceId() });
+ const intended = pushEnabledUser();
+ if (intended && intended !== userId) return { ...status, enabled: false };
+ if (!status.enabled && intended !== userId) return status;
+ if (!('Notification' in window) || Notification.permission !== 'granted') return { ...status, enabled: false };
+ const registration = await pushRegistration();
+ const subscription = await registration?.pushManager.getSubscription();
+ if (!status.enabled || !subscription) {
+  await enableDevicePush(userId, intended === userId ? pushPreviewEnabled() : status.show_preview, Promise.resolve('granted'));
+ } else {
+  // Browsers can replace an endpoint while retaining the permission and device ID.
+  const data = subscription.toJSON();
+  if (!data.endpoint || !data.keys) throw new Error('Não foi possível conferir a inscrição de notificações.');
+  await pushRequest({ action: 'subscribe', device_id: deviceId(), endpoint: data.endpoint, keys: data.keys, show_preview: status.show_preview });
+  if (intended !== userId) setPushUser(userId);
+  registration?.active?.postMessage({ type: 'PUSH_OWNER', userId });
+ }
+ return { ...status, enabled: true };
 }
 export async function syncPushRead(contactId: string) {
  const { data: { session } } = await supabase.auth.getSession();
